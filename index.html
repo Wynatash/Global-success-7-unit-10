@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Global Success 7 Unit 10</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .smooth-scroll { scroll-behavior: smooth; }
+        .dot { transition: all 0.3s ease; }
+        .dot.active { background-color: #86efac; border-color: #22c55e; transform: scale(1.2); }
+        .dot.error { background-color: #fca5a5; border-color: #ef4444; animation: shake 0.5s; }
+        .input-error { border: 2px solid #ef4444 !important; background-color: #fef2f2 !important; }
+        .input-correct { border: 2px solid #22c55e !important; background-color: #f0fdf4 !important; }
+        .input-wrong { border: 2px solid #f97316 !important; background-color: #fff7ed !important; }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-3px); }
+            50% { transform: translateX(3px); }
+            75% { transform: translateX(-3px); }
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .dict-highlight { background-color: #fef08a; cursor: pointer; border-radius: 2px; }
+        
+        /* Drag and Drop styles */
+        .draggable-word { transition: transform 0.1s; }
+        .draggable-word:active { transform: scale(0.95); }
+        .drop-zone.drag-over { background-color: #e0e7ff; border-color: #6366f1; border-style: solid; }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm z-10 px-6 py-4 flex flex-col md:flex-row justify-between items-center shrink-0 gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-green-600">Global Success 7 - Unit 10</h1>
+            <p class="text-sm text-gray-500">Energy and Environment | Level A2</p>
+        </div>
+        <div class="flex items-center gap-4 w-full md:w-auto">
+            <div class="relative flex-1 md:w-64">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fas fa-user text-gray-400"></i>
+                </div>
+                <input type="text" id="studentName" class="w-full pl-10 pr-3 py-2 border-2 border-gray-200 rounded-lg focus:outline-none focus:border-green-500 transition" placeholder="Nhập họ và tên học sinh...">
+            </div>
+            <button id="btnSave" class="px-4 py-2 bg-blue-500 text-white rounded shadow hover:bg-blue-600 transition whitespace-nowrap"><i class="fas fa-link mr-2"></i>Lưu bài</button>
+            <button id="btnSubmit" class="px-4 py-2 bg-green-500 text-white rounded shadow hover:bg-green-600 transition whitespace-nowrap"><i class="fas fa-check-circle mr-2"></i>Nộp bài</button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex overflow-hidden flex-col md:flex-row">
+        
+        <!-- Center Content (Exercises) -->
+        <main class="flex-1 overflow-y-auto smooth-scroll relative p-4 md:p-6 bg-gray-50" id="mainScroll">
+            <div class="max-w-4xl mx-auto pb-24">
+                
+                <!-- Cảnh báo lưu ý -->
+                <div id="alertBox" class="hidden mb-4 p-4 rounded-lg text-white font-medium shadow-md transition-all"></div>
+
+                <!-- PART 1: VOCABULARY -->
+                <section id="part1" class="bg-white p-6 md:p-8 rounded-xl shadow-sm mb-8">
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 border-b pb-2"><i class="fas fa-book-open text-blue-500 mr-2"></i>Part 1: Vocabulary</h2>
+                    <div id="vocabContent" class="space-y-8"></div>
+                    <div class="mt-8 flex justify-end">
+                        <button onclick="switchPart('part2')" class="px-6 py-3 bg-indigo-500 text-white rounded-lg shadow-md hover:bg-indigo-600 font-semibold transition flex items-center">
+                            Chuyển sang Ngữ pháp <i class="fas fa-arrow-right ml-2"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- PART 2: GRAMMAR -->
+                <section id="part2" class="bg-white p-6 md:p-8 rounded-xl shadow-sm hidden">
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-800 mb-6 border-b pb-2"><i class="fas fa-pen-nib text-purple-500 mr-2"></i>Part 2: Grammar</h2>
+                    <p class="text-sm text-gray-500 mb-6 italic">Chuyên đề: Present Simple vs. Present Continuous</p>
+                    <div id="grammarContent" class="space-y-8"></div>
+                    <div class="mt-8 flex flex-col md:flex-row justify-between gap-4">
+                        <button onclick="switchPart('part1')" class="px-6 py-3 bg-gray-500 text-white rounded-lg shadow-md hover:bg-gray-600 font-semibold transition flex items-center justify-center">
+                            <i class="fas fa-arrow-left mr-2"></i> Quay lại Từ vựng
+                        </button>
+                        <button id="btnSubmitBottom" class="px-6 py-3 bg-green-500 text-white rounded-lg shadow-md hover:bg-green-600 font-semibold transition flex items-center justify-center">
+                            <i class="fas fa-check mr-2"></i> Hoàn thành & Nộp bài
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- Right Sidebar (Dictionary) -->
+        <aside class="w-full md:w-80 bg-white shadow-xl border-t md:border-l flex flex-col shrink-0 h-[400px] md:h-auto">
+            <div class="p-4 border-b bg-indigo-50 flex justify-between items-center">
+                <h3 class="font-bold text-indigo-800"><i class="fas fa-language mr-2"></i>Từ Điển Dịch</h3>
+                <span class="text-xs bg-indigo-200 text-indigo-800 px-2 py-1 rounded-full">Bôi đen cụm từ</span>
+            </div>
+            
+            <div class="p-4 flex-1 flex flex-col overflow-y-auto">
+                <!-- Ngôn ngữ -->
+                <div class="flex items-center justify-between mb-3 bg-gray-100 rounded-lg p-1">
+                    <button id="btnEnVi" onclick="setDictMode('en|vi')" class="flex-1 py-1 text-sm font-bold bg-white shadow-sm rounded text-indigo-600 transition">Anh ➔ Việt</button>
+                    <button id="btnViEn" onclick="setDictMode('vi|en')" class="flex-1 py-1 text-sm font-bold text-gray-500 hover:text-indigo-600 transition">Việt ➔ Anh</button>
+                </div>
+
+                <!-- Ô nhập liệu -->
+                <div class="mb-4 relative">
+                    <input type="text" id="dictInput" class="w-full border-2 border-indigo-200 rounded-lg p-2 pr-8 focus:outline-none focus:border-indigo-500 transition" placeholder="Nhập từ / cụm từ...">
+                    <button onclick="triggerTranslation()" class="absolute right-3 top-2.5 text-indigo-500 hover:text-indigo-700"><i class="fas fa-search"></i></button>
+                </div>
+
+                <div class="flex space-x-2 mb-4">
+                    <button onclick="speakWord('en-US')" class="flex-1 py-1.5 bg-blue-100 text-blue-700 rounded hover:bg-blue-200 transition text-sm font-medium"><i class="fas fa-volume-up mr-1"></i> Mỹ (US)</button>
+                    <button onclick="speakWord('en-GB')" class="flex-1 py-1.5 bg-red-100 text-red-700 rounded hover:bg-red-200 transition text-sm font-medium"><i class="fas fa-volume-up mr-1"></i> Anh (UK)</button>
+                </div>
+
+                <div class="border-t pt-4 flex-1">
+                    <p class="text-sm text-gray-500 mb-1">Nghĩa của từ/cụm từ:</p>
+                    <div id="dictMeaning" class="text-base md:text-lg text-gray-700 font-medium bg-gray-50 p-3 rounded border min-h-[80px]">Bôi đen (quét khối) một cụm từ trong bài, hoặc gõ vào ô trống ở trên để dịch.</div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Bottom Navigation Dots -->
+    <footer class="bg-white border-t p-3 flex flex-col items-center justify-center shrink-0 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)] z-20 relative">
+        <div class="text-xs text-gray-500 mb-2 font-medium tracking-wider uppercase">Tiến trình làm bài</div>
+        <div class="flex flex-wrap justify-center gap-1.5 max-w-6xl w-full px-4 overflow-x-auto no-scrollbar" id="dotsContainer">
+            <!-- Dots will be generated here -->
+        </div>
+    </footer>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // --- DATA DEFINITION ---
+        const vocabData = [
+            {
+                id: "ex1", title: "Exercise 1: Drag and Drop to match the meanings", type: "drag-match",
+                words: ["Solar panel", "Coal", "Public transport", "Natural gas", "Wind energy", "Recycle", "Pollution", "Renewable", "Pollute", "Save energy"],
+                questions: [
+                    { id: "v_1_1", text: "A type of gas we burn for energy.", correct: "Natural gas" },
+                    { id: "v_1_2", text: "A large board that changes sunlight into electricity.", correct: "Solar panel" },
+                    { id: "v_1_3", text: "A hard black rock found underground.", correct: "Coal" },
+                    { id: "v_1_4", text: "Buses, trains, and trams that everyone can use.", correct: "Public transport" },
+                    { id: "v_1_5", text: "Power that comes from the movement of air.", correct: "Wind energy" },
+                    { id: "v_1_6", text: "To use something again instead of throwing it away.", correct: "Recycle" },
+                    { id: "v_1_7", text: "Damage caused to water, air, etc. by harmful substances.", correct: "Pollution" },
+                    { id: "v_1_8", text: "Energy that can be replaced naturally.", correct: "Renewable" },
+                    { id: "v_1_9", text: "To make the air, water, or land dirty.", correct: "Pollute" },
+                    { id: "v_1_10", text: "To use less electricity or gas.", correct: "Save energy" }
+                ]
+            },
+            {
+                id: "ex2", title: "Exercise 2: Multiple Choice", type: "mcq",
+                questions: [
+                    { id: "v_2_1", text: "1. We should use _____ light bulbs to save electricity.", options: ["high", "low energy", "old", "expensive"], correct: "low energy" },
+                    { id: "v_2_2", text: "2. Oil and coal are _____ sources. They will run out one day.", options: ["renewable", "clean", "non-renewable", "easy"], correct: "non-renewable" },
+                    { id: "v_2_3", text: "3. Please _____ the TV when you are not watching it.", options: ["turn on", "turn off", "rely on", "run out"], correct: "turn off" },
+                    { id: "v_2_4", text: "4. Many people _____ on cars too much, which causes pollution.", options: ["provide", "protect", "recycle", "rely"], correct: "rely" },
+                    { id: "v_2_5", text: "5. Using _____ helps reduce private cars on the road.", options: ["solar panels", "public transport", "natural gas", "coal"], correct: "public transport" },
+                    { id: "v_2_6", text: "6. The world is _____ of oil. We need to find new sources.", options: ["running out", "providing", "recycling", "coming from"], correct: "running out" },
+                    { id: "v_2_7", text: "7. Sunlight and wind are _____ everywhere.", options: ["limited", "available", "polluted", "hard"], correct: "available" },
+                    { id: "v_2_8", text: "8. A major _____ of solar energy is that it doesn't work at night.", options: ["advantage", "disadvantage", "project", "source"], correct: "disadvantage" },
+                    { id: "v_2_9", text: "9. We use _____ like blenders and toasters every day.", options: ["solar panels", "natural gas", "electrical appliances", "coal"], correct: "electrical appliances" },
+                    { id: "v_2_10", text: "10. We must _____ the environment for our children.", options: ["pollute", "reduce", "protect", "run out"], correct: "protect" }
+                ]
+            },
+            {
+                id: "ex3", title: "Exercise 3: Drag and Drop to fill in the gaps", type: "drag-fill",
+                words: ["electricity", "wind", "coal", "recycle", "provide", "reduce", "hydroelectric", "environment", "limited", "solar"],
+                questions: [
+                    { id: "v_3_1", text: "1. We use [___] to light our homes.", correct: "electricity" },
+                    { id: "v_3_2", text: "2. Wind turbines produce [___] energy.", correct: "wind" },
+                    { id: "v_3_3", text: "3. Non-renewable sources like [___] are very dirty.", correct: "coal" },
+                    { id: "v_3_4", text: "4. We should [___] plastic bottles.", correct: "recycle" },
+                    { id: "v_3_5", text: "5. The government should [___] people with more information.", correct: "provide" },
+                    { id: "v_3_6", text: "6. We must [___] the amount of waste we produce.", correct: "reduce" },
+                    { id: "v_3_7", text: "7. [___] energy comes from flowing water.", correct: "hydroelectric" },
+                    { id: "v_3_8", text: "8. The [___] is being damaged by pollution.", correct: "environment" },
+                    { id: "v_3_9", text: "9. Fossil fuels are [___], they are not forever.", correct: "limited" },
+                    { id: "v_3_10", text: "10. Many houses have [___] panels on their roofs.", correct: "solar" }
+                ]
+            },
+            {
+                id: "ex4", title: "Exercise 4: Sentence Building (Translate & Use Vocab)", type: "text",
+                questions: [
+                    { id: "v_4_1", text: "1. Chúng ta đang sử dụng bóng đèn tiết kiệm điện.", hints: "use, low energy light bulb", correct: "are using low energy light bulbs" },
+                    { id: "v_4_2", text: "2. Chính phủ đang cung cấp các tấm pin mặt trời.", hints: "provide, solar panels", correct: "is providing solar panels" },
+                    { id: "v_4_3", text: "3. Năng lượng mặt trời thì dễ sử dụng.", hints: "solar energy, easy", correct: "solar energy is easy to use" },
+                    { id: "v_4_4", text: "4. Bạn có đang tắt các thiết bị điện không?", hints: "turn off, electrical appliances", correct: "turning off electrical appliances" },
+                    { id: "v_4_5", text: "5. Họ đang thực hiện một dự án về năng lượng gió.", hints: "do a project, wind energy", correct: "doing a project on wind energy" },
+                    { id: "v_4_6", text: "6. Dầu mỏ đến từ dưới lòng đất.", hints: "oil, come from", correct: "oil comes from" },
+                    { id: "v_4_7", text: "7. Chúng ta nên giảm ô nhiễm.", hints: "reduce, pollution", correct: "reduce pollution" },
+                    { id: "v_4_8", text: "8. Năng lượng hạt nhân thì khó tìm thấy.", hints: "nuclear energy, harder to find", correct: "nuclear energy is harder to find" },
+                    { id: "v_4_9", text: "9. Xe buýt là phương tiện giao thông công cộng.", hints: "public transport", correct: "public transport" },
+                    { id: "v_4_10", text: "10. Chúng ta đang dần cạn kiệt khí tự nhiên.", hints: "run out of, natural gas", correct: "are running out of natural gas" }
+                ]
+            }
+        ];
+
+        const grammarData = [
+            {
+                id: "ex5", title: "Exercise 5: Multiple Choice (Grammar)", type: "mcq",
+                questions: [
+                    { id: "g_1_1", text: "1. Look! The sun _____. The solar panels are working now.", options: ["shines", "is shining", "shine", "shining"], correct: "is shining" },
+                    { id: "g_1_2", text: "2. We usually _____ the lights before leaving the room.", options: ["are turning off", "turn off", "turns off", "turning off"], correct: "turn off" },
+                    { id: "g_1_3", text: "3. Currently, the government _____ new laws to protect the environment.", options: ["makes", "is making", "make", "making"], correct: "is making" },
+                    { id: "g_1_4", text: "4. Natural gas _____ from deep under the ground.", options: ["comes", "is coming", "come", "coming"], correct: "comes" },
+                    { id: "g_1_5", text: "5. _____ you _____ public transport to school every day?", options: ["Are / using", "Do / use", "Does / use", "Is / using"], correct: "Do / use" },
+                    { id: "g_1_6", text: "6. Be quiet! The students _____ a project on renewable energy.", options: ["do", "does", "are doing", "is doing"], correct: "are doing" },
+                    { id: "g_1_7", text: "7. Water energy _____ run out because it is renewable.", options: ["doesn't", "isn't", "don't", "aren't"], correct: "doesn't" },
+                    { id: "g_1_8", text: "8. Why _____ you _____ that low energy light bulb right now?", options: ["do / install", "are / installing", "does / install", "is / installing"], correct: "are / installing" },
+                    { id: "g_1_9", text: "9. Coal and oil _____ a lot of pollution.", options: ["produces", "are producing", "produce", "is producing"], correct: "produce" },
+                    { id: "g_1_10", text: "10. I _____ a lot of electricity at home these days.", options: ["am not saving", "don't save", "doesn't save", "not saving"], correct: "am not saving" }
+                ]
+            },
+            {
+                id: "ex6", title: "Exercise 6: Gap-fill (Present Simple or Continuous)", type: "text",
+                questions: [
+                    { id: "g_2_1", text: "1. Listen! The wind ______ (blow) very hard today.", correct: "is blowing" },
+                    { id: "g_2_2", text: "2. We ______ (recycle) paper and glass every weekend.", correct: "recycle" },
+                    { id: "g_2_3", text: "3. At the moment, they ______ (install) solar panels.", correct: "are installing" },
+                    { id: "g_2_4", text: "4. Most people ______ (rely) on fossil fuels for energy.", correct: "rely" },
+                    { id: "g_2_5", text: "5. The scientist ______ (study) nuclear energy right now.", correct: "is studying" },
+                    { id: "g_2_6", text: "6. Electricity ______ (be) very expensive in this country.", correct: "is" },
+                    { id: "g_2_7", text: "7. My father ______ (not/use) his car today; he's taking the bus.", correct: "is not using" },
+                    { id: "g_2_8", text: "8. How often ______ you ______ (turn off) the AC? (Gõ liền câu trả lời)", correct: "do turn off" },
+                    { id: "g_2_9", text: "9. The earth ______ (get) warmer because of pollution.", correct: "is getting" },
+                    { id: "g_2_10", text: "10. Renewable energy ______ (provide) a clean way to power lives.", correct: "provides" }
+                ]
+            },
+            {
+                id: "ex7", title: "Exercise 7: Find the mistake and Correct it (Nhập dạng đúng của từ/cụm từ sai)", type: "text",
+                questions: [
+                    { id: "g_3_1", text: "1. We are use solar panels to save money now.", hints: "Sai ở thì hiện tại tiếp diễn", correct: "are using" },
+                    { id: "g_3_2", text: "2. Does the government providing free electricity?", hints: "Sau 'Does' động từ chia thế nào?", correct: "provide" },
+                    { id: "g_3_3", text: "3. Coal is coming from non-renewable sources.", hints: "Sự thật hiển nhiên", correct: "comes" },
+                    { id: "g_3_4", text: "4. Look! They recycle plastic bottles over there.", hints: "Có từ 'Look!'", correct: "are recycling" },
+                    { id: "g_3_5", text: "5. I am usually turning off the TV after watching.", hints: "Có từ 'usually'", correct: "usually turn" },
+                    { id: "g_3_6", text: "6. Water energy don't pollute the environment.", hints: "Chủ ngữ số ít", correct: "doesn't" },
+                    { id: "g_3_7", text: "7. We run out of oil these days.", hints: "Có 'these days' (dạo gần đây)", correct: "are running out of" },
+                    { id: "g_3_8", text: "8. Is you saving energy at the moment?", hints: "'You' đi với to-be gì?", correct: "are" },
+                    { id: "g_3_9", text: "9. The sun provide us with light and heat.", hints: "Chủ ngữ 'The sun' số ít", correct: "provides" },
+                    { id: "g_3_10", text: "10. Why is the world using so much coal every day?", hints: "Có 'every day', câu hỏi với động từ 'use'", correct: "does" }
+                ]
+            },
+            {
+                id: "ex8", title: "Exercise 8: Verb Conjugation", type: "text",
+                questions: [
+                    { id: "g_4_1", text: "1. Look! Those factories ______ (pollute) the air.", correct: "are polluting" },
+                    { id: "g_4_2", text: "2. I ______ (believe) that we should use more wind energy.", correct: "believe" },
+                    { id: "g_4_3", text: "3. The students ______ (not/work) on their project today.", correct: "are not working" },
+                    { id: "g_4_4", text: "4. Coal ______ (not/be) a renewable source of energy.", correct: "is not" },
+                    { id: "g_4_5", text: "5. ______ (be) there any solar panels in your neighborhood?", correct: "are" },
+                    { id: "g_4_6", text: "6. Right now, I ______ (try) to reduce my electricity bill.", correct: "am trying" },
+                    { id: "g_4_7", text: "7. People ______ (always/waste) energy! It's so annoying.", correct: "are always wasting" },
+                    { id: "g_4_8", text: "8. ______ the government ______ (plan) to build a plant next year?", correct: "is planning" },
+                    { id: "g_4_9", text: "9. Public transport ______ (help) to reduce traffic jams every morning.", correct: "helps" },
+                    { id: "g_4_10", text: "10. We ______ (provide) the students with new books now.", correct: "are providing" }
+                ]
+            }
+        ];
+
+        // --- DICTIONARY DATA ---
+        const localDict = {
+            "solar": "thuộc về mặt trời", "panel": "tấm, bảng", "coal": "than đá", "public": "công cộng", 
+            "transport": "giao thông, vận tải", "natural": "tự nhiên", "gas": "khí gas", "wind": "gió", 
+            "energy": "năng lượng", "recycle": "tái chế", "pollution": "sự ô nhiễm", "pollute": "làm ô nhiễm", 
+            "renewable": "có thể tái tạo", "save": "tiết kiệm, cứu", "low": "thấp", "bulb": "bóng đèn", 
+            "oil": "dầu mỏ", "turn": "xoay, chuyển", "rely": "phụ thuộc (rely on)", "provide": "cung cấp", 
+            "protect": "bảo vệ", "reduce": "giảm bớt", "running": "đang chạy/cạn kiệt", "available": "có sẵn", 
+            "limited": "bị giới hạn", "advantage": "ưu điểm", "disadvantage": "nhược điểm", "electrical": "thuộc về điện", 
+            "appliances": "thiết bị gia dụng", "environment": "môi trường", "hydroelectric": "thủy điện", "nuclear": "hạt nhân",
+            "government": "chính phủ", "use": "sử dụng", "source": "nguồn", "come": "đến, xuất phát",
+            "solar panel": "tấm pin mặt trời", "public transport": "giao thông công cộng", "natural gas": "khí tự nhiên",
+            "wind energy": "năng lượng gió", "save energy": "tiết kiệm năng lượng", "low energy light bulb": "bóng đèn tiết kiệm điện",
+            "run out of": "cạn kiệt", "electrical appliances": "thiết bị điện gia dụng", "turn off": "tắt", "rely on": "phụ thuộc vào"
+        };
+
+        // Drag and Drop Variables
+        let draggedWordObj = null; 
+        let selectedWordText = null;
+
+        // --- RENDER LOGIC ---
+        function renderSection(data, containerId) {
+            const container = document.getElementById(containerId);
+            let html = '';
+
+            data.forEach(ex => {
+                html += `<div class="mb-6 p-6 border rounded-lg bg-white shadow-sm hover:shadow transition">
+                            <h3 class="text-xl font-bold text-gray-700 mb-4">${ex.title}</h3>`;
+                
+                if (ex.type === "drag-match") {
+                    // Words Bank
+                    html += `<p class="text-sm text-gray-500 mb-2 italic">Kéo từ vựng ở dưới thả vào ô trống tương ứng (hoặc nhấp chọn từ, rồi nhấp ô trống):</p>
+                             <div class="flex flex-wrap gap-2 mb-6 p-4 bg-indigo-50 rounded-lg border border-indigo-100">`;
+                    ex.words.forEach(w => {
+                        html += `<div class="draggable-word bg-white border-2 border-indigo-400 px-3 py-1 rounded cursor-pointer shadow-sm text-indigo-700 font-medium hover:bg-indigo-100 select-none" draggable="true">${w}</div>`;
+                    });
+                    html += `</div><div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
+                    
+                    // Match Zones
+                    ex.questions.forEach((q, index) => {
+                        html += `<div class="flex flex-col md:flex-row items-start md:items-center p-3 bg-gray-50 rounded border border-gray-200 gap-3">
+                                    <span class="w-6 font-bold text-gray-400">${index + 1}.</span>
+                                    <div class="drop-zone min-w-[140px] h-[36px] bg-white border-2 border-dashed border-gray-400 rounded flex items-center justify-center text-sm cursor-pointer text-indigo-700 font-bold transition" data-for="${q.id}"></div>
+                                    <span class="flex-1 text-sm text-gray-700 dict-text">${q.text}</span>
+                                    <input type="hidden" id="${q.id}" data-correct="${q.correct}" class="ans-input">
+                                 </div>`;
+                    });
+                    html += `</div>`;
+                }
+                else if (ex.type === "drag-fill") {
+                    // Words Bank
+                    html += `<div class="flex flex-wrap gap-2 mb-6 p-4 bg-blue-50 rounded-lg border border-blue-100">`;
+                    ex.words.forEach(w => {
+                        html += `<div class="draggable-word bg-white border border-blue-400 px-3 py-1 rounded cursor-pointer shadow-sm text-blue-700 font-medium hover:bg-blue-100 select-none" draggable="true">${w}</div>`;
+                    });
+                    html += `</div><div class="space-y-4 text-lg">`;
+                    
+                    // Gap Fill Zones
+                    ex.questions.forEach(q => {
+                        let textObj = q.text.replace('[___]', `<span class="drop-zone inline-flex min-w-[100px] min-h-[30px] bg-white border-2 border-dashed border-gray-400 rounded items-center justify-center text-sm cursor-pointer mx-1 align-bottom text-blue-600 font-bold px-2 transition" data-for="${q.id}"></span><input type="hidden" id="${q.id}" data-correct="${q.correct}" class="ans-input">`);
+                        html += `<div class="text-gray-800 dict-text leading-relaxed">${textObj}</div>`;
+                    });
+                    html += `</div>`;
+                }
+                else if (ex.type === "mcq") {
+                    html += `<div class="space-y-4">`;
+                    ex.questions.forEach(q => {
+                        let textObj = q.text.replace('_____', `<select id="${q.id}" data-correct="${q.correct}" class="ans-input border-b-2 border-blue-400 bg-gray-50 px-2 py-1 mx-1 focus:outline-none focus:border-blue-600 cursor-pointer font-medium text-blue-700">
+                            <option value="">--chọn--</option>
+                            ${q.options.map(o => `<option value="${o}">${o}</option>`).join('')}
+                        </select>`);
+                        html += `<div class="text-gray-800 dict-text">${textObj}</div>`;
+                    });
+                    html += `</div>`;
+                }
+                else if (ex.type === "text") {
+                    html += `<div class="space-y-5">`;
+                    ex.questions.forEach(q => {
+                        html += `<div class="flex flex-col space-y-1">
+                                    <span class="text-gray-800 font-medium dict-text">${q.text}</span>`;
+                        if (q.hints) {
+                            html += `<span class="text-xs text-orange-500 italic mb-1"><i class="fas fa-lightbulb"></i> Gợi ý: ${q.hints}</span>`;
+                        }
+                        html += `   <input type="text" id="${q.id}" data-correct="${q.correct}" class="ans-input border-2 border-gray-200 rounded p-2 focus:outline-none focus:border-blue-500 w-full" placeholder="Gõ câu trả lời vào đây...">
+                                 </div>`;
+                    });
+                    html += `</div>`;
+                }
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // --- DRAG AND DROP HANDLERS ---
+        function setupDragAndDrop() {
+            document.querySelectorAll('.draggable-word').forEach(word => {
+                word.addEventListener('dragstart', (e) => {
+                    draggedWordObj = e.target;
+                    e.dataTransfer.setData('text/plain', e.target.innerText);
+                    e.target.style.opacity = '0.5';
+                });
+                word.addEventListener('dragend', (e) => {
+                    e.target.style.opacity = '1';
+                });
+                
+                // Fallback for click-to-select (Mobile/Tablet friendly)
+                word.addEventListener('click', (e) => {
+                    document.querySelectorAll('.draggable-word').forEach(el => el.classList.remove('ring-4', 'ring-orange-400', 'bg-orange-50'));
+                    selectedWordText = e.target.innerText;
+                    e.target.classList.add('ring-4', 'ring-orange-400', 'bg-orange-50');
+                });
+            });
+
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                zone.addEventListener('dragleave', (e) => {
+                    zone.classList.remove('drag-over');
+                });
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    const text = e.dataTransfer.getData('text/plain');
+                    placeWordInZone(zone, text);
+                });
+                
+                // Click to place (Mobile friendly)
+                zone.addEventListener('click', (e) => {
+                    if (selectedWordText) {
+                        placeWordInZone(zone, selectedWordText);
+                        document.querySelectorAll('.draggable-word').forEach(el => el.classList.remove('ring-4', 'ring-orange-400', 'bg-orange-50'));
+                        selectedWordText = null;
+                    } else if (zone.innerText.trim() !== "") {
+                        // Xóa từ nếu click lại vào ô đã có chữ
+                        zone.innerText = "";
+                        updateHiddenInput(zone);
+                    }
+                });
+            });
+        }
+
+        function placeWordInZone(zone, text) {
+            zone.innerText = text;
+            updateHiddenInput(zone);
+        }
+
+        function updateHiddenInput(zone) {
+            const inputId = zone.getAttribute('data-for');
+            const hiddenInput = document.getElementById(inputId);
+            hiddenInput.value = zone.innerText.trim();
+            // Trigger input event to update bottom dots
+            hiddenInput.dispatchEvent(new Event('input'));
+        }
+
+
+        // --- INITIALIZATION ---
+        function init() {
+            renderSection(vocabData, 'vocabContent');
+            renderSection(grammarData, 'grammarContent');
+            setupDragAndDrop();
+            generateDots();
+            setupEventListeners();
+            loadStateFromURL();
+        }
+
+        // --- NAVIGATION & DOTS ---
+        function switchPart(partId) {
+            document.getElementById('part1').classList.add('hidden');
+            document.getElementById('part2').classList.add('hidden');
+            document.getElementById(partId).classList.remove('hidden');
+            document.getElementById('mainScroll').scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function generateDots() {
+            const container = document.getElementById('dotsContainer');
+            let allQuestions = [...vocabData, ...grammarData].flatMap(ex => ex.questions);
+            
+            allQuestions.forEach((q, index) => {
+                let dot = document.createElement('div');
+                dot.className = `dot w-4 h-4 rounded-full border-2 border-gray-300 bg-gray-100 cursor-pointer hover:bg-gray-200`;
+                dot.id = `dot_${q.id}`;
+                dot.title = `Question ${index + 1}`;
+                dot.onclick = () => scrollToQuestion(q.id);
+                container.appendChild(dot);
+            });
+        }
+
+        function scrollToQuestion(inputId) {
+            const input = document.getElementById(inputId);
+            if(input) {
+                if(inputId.startsWith('v_')) switchPart('part1');
+                else switchPart('part2');
+
+                setTimeout(() => {
+                    // Nếu là input ẩn (từ bài kéo thả), cuộn đến ô thả (drop-zone)
+                    let targetElement = input.type === 'hidden' ? input.previousElementSibling : input;
+                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    if (input.type !== 'hidden') input.focus();
+                    
+                    targetElement.classList.add('ring-4', 'ring-blue-400', 'shadow-lg');
+                    setTimeout(() => targetElement.classList.remove('ring-4', 'ring-blue-400', 'shadow-lg'), 1500);
+                }, 100);
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        function setupEventListeners() {
+            document.querySelectorAll('.ans-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    const dot = document.getElementById(`dot_${this.id}`);
+                    if(this.value.trim() !== "") {
+                        dot.classList.add('active');
+                        this.classList.remove('input-error'); 
+                        if(this.type === 'hidden' && this.previousElementSibling) {
+                            this.previousElementSibling.classList.remove('border-red-500', 'bg-red-50');
+                        }
+                    } else {
+                        dot.classList.remove('active');
+                    }
+                });
+            });
+
+            document.getElementById('studentName').addEventListener('input', () => saveToURL(true));
+
+            // Bắt sự kiện bôi đen cụm từ (thay vì double click)
+            document.addEventListener('mouseup', function(e) {
+                // Bỏ qua nếu đang thao tác trong ô input hoặc các nút chức năng
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+
+                const selection = window.getSelection().toString().trim();
+                // Giới hạn số lượng từ (chỉ dịch tối đa 2 từ mỗi lần, không dịch cả câu dài)
+                if(selection && selection.split(/\s+/).length <= 2) {
+                    const cleanPhrase = selection.replace(/[()\[\]"']/g, '').trim();
+                    if(cleanPhrase) {
+                        document.getElementById('dictInput').value = cleanPhrase;
+                        triggerTranslation();
+                    }
+                }
+            });
+
+            // Bắt sự kiện gõ phím Enter trong ô Từ điển
+            document.getElementById('dictInput').addEventListener('keypress', function(e) {
+                if(e.key === 'Enter') {
+                    triggerTranslation();
+                }
+            });
+
+            document.getElementById('btnSubmit').addEventListener('click', submitAndGrade);
+            document.getElementById('btnSubmitBottom').addEventListener('click', submitAndGrade);
+            document.getElementById('btnSave').addEventListener('click', () => saveToURL(false));
+        }
+
+        // --- DICTIONARY & TTS LOGIC ---
+        let dictMode = "en|vi";
+
+        function setDictMode(mode) {
+            dictMode = mode;
+            const btnEnVi = document.getElementById('btnEnVi');
+            const btnViEn = document.getElementById('btnViEn');
+            
+            if (mode === 'en|vi') {
+                btnEnVi.className = "flex-1 py-1 text-sm font-bold bg-white shadow-sm rounded text-indigo-600 transition";
+                btnViEn.className = "flex-1 py-1 text-sm font-bold text-gray-500 hover:text-indigo-600 transition";
+            } else {
+                btnViEn.className = "flex-1 py-1 text-sm font-bold bg-white shadow-sm rounded text-indigo-600 transition";
+                btnEnVi.className = "flex-1 py-1 text-sm font-bold text-gray-500 hover:text-indigo-600 transition";
+            }
+            
+            triggerTranslation();
+        }
+        
+        function stemWord(word) {
+            if (localDict[word]) return word;
+            
+            const rules = [
+                { suffix: 'ies', replace: 'y' },
+                { suffix: 'es', replace: 'e' },
+                { suffix: 'es', replace: '' },
+                { suffix: 's', replace: '' },
+                { suffix: 'ing', replace: 'e' },
+                { suffix: 'ing', replace: '' },
+                { suffix: 'ied', replace: 'y' },
+                { suffix: 'ed', replace: 'e' },
+                { suffix: 'ed', replace: '' },
+                { suffix: 'd', replace: '' }
+            ];
+
+            for (let rule of rules) {
+                if (word.endsWith(rule.suffix)) {
+                    let stemmed = word.slice(0, -rule.suffix.length) + rule.replace;
+                    if (localDict[stemmed]) {
+                        return stemmed;
+                    }
+                }
+            }
+            return word;
+        }
+
+        async function triggerTranslation() {
+            const text = document.getElementById('dictInput').value.trim();
+            if (!text) return;
+
+            const meaningDiv = document.getElementById('dictMeaning');
+            const lowerText = text.toLowerCase();
+            
+            const aside = document.querySelector('aside');
+            aside.classList.add('ring-4', 'ring-indigo-300');
+            setTimeout(() => aside.classList.remove('ring-4', 'ring-indigo-300'), 500);
+
+            if (dictMode === 'en|vi') {
+                let rootWord = stemWord(lowerText);
+                if (localDict[lowerText] || localDict[rootWord]) {
+                    let meaning = localDict[lowerText] || localDict[rootWord];
+                    let note = (rootWord !== lowerText && localDict[rootWord]) ? ` <span class="text-xs text-gray-400 font-normal"><br>(Từ gốc: ${rootWord})</span>` : '';
+                    meaningDiv.innerHTML = `<span class="text-blue-600 font-bold text-xl">${meaning}</span>${note}`;
+                    return;
+                }
+            }
+
+            meaningDiv.innerHTML = '<i class="fas fa-spinner fa-spin text-indigo-500"></i> Đang tìm nghĩa...';
+            try {
+                const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${dictMode}`);
+                const data = await response.json();
+                
+                if (data && data.responseData && data.responseData.translatedText) {
+                    let translated = data.responseData.translatedText;
+                    if (translated.toLowerCase() === text.toLowerCase() && text.split(' ').length === 1) {
+                        meaningDiv.innerHTML = `<span class="text-orange-600 font-medium">Chưa tìm thấy từ này. Thử gõ từ đồng nghĩa nhé!</span>`;
+                    } else {
+                        meaningDiv.innerHTML = `<span class="text-blue-600 font-bold text-xl">${translated}</span> <br><span class="text-xs text-gray-400 mt-2 block border-t pt-1">Dịch bởi API MyMemory</span>`;
+                    }
+                } else {
+                    meaningDiv.innerHTML = `<span class="text-red-500">Không tìm thấy bản dịch.</span>`;
+                }
+            } catch (error) {
+                meaningDiv.innerHTML = `<span class="text-red-500">Lỗi kết nối từ điển. Vui lòng kiểm tra mạng.</span>`;
+            }
+        }
+
+        function speakWord(langCode) {
+            const textToSpeak = document.getElementById('dictInput').value.trim();
+            if(!textToSpeak) return;
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = langCode; 
+            utterance.rate = 0.9;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // --- GRADING & VALIDATION ---
+        function submitAndGrade() {
+            const inputs = document.querySelectorAll('.ans-input');
+            const studentName = document.getElementById('studentName').value.trim();
+            let emptyCount = 0;
+            let score = 0;
+            let total = inputs.length;
+
+            const alertBox = document.getElementById('alertBox');
+            alertBox.classList.remove('hidden');
+
+            if (!studentName) {
+                alertBox.className = 'mb-6 p-4 rounded-lg font-medium shadow-md transition-all bg-red-500 text-white block';
+                alertBox.innerHTML = '<i class="fas fa-user-times mr-2"></i><strong>Lưu ý:</strong> Vui lòng điền Họ và tên học sinh trước khi nộp bài!';
+                document.getElementById('mainScroll').scrollTo({top: 0, behavior: 'smooth'});
+                document.getElementById('studentName').focus();
+                return;
+            }
+
+            inputs.forEach(input => {
+                const dot = document.getElementById(`dot_${input.id}`);
+                let dropZone = (input.type === 'hidden') ? input.previousElementSibling : null;
+
+                // Reset các trạng thái
+                input.classList.remove('input-error', 'input-correct', 'input-wrong');
+                dot.classList.remove('error', 'active');
+                if(dropZone) dropZone.classList.remove('border-red-500', 'bg-red-50', 'border-green-500', 'bg-green-50', 'border-orange-500', 'bg-orange-50', 'text-white', 'line-through', 'text-orange-400');
+
+                const val = input.value.trim().toLowerCase();
+                const correct = input.getAttribute('data-correct').toLowerCase();
+
+                // Bỏ trống thì đếm số câu rỗng và tô viền đỏ (nhưng vẫn cho nộp)
+                if (val === "") {
+                    emptyCount++;
+                    if (input.type !== 'hidden') input.classList.add('input-error');
+                    if (dropZone) dropZone.classList.add('border-red-500', 'bg-red-50');
+                    dot.classList.add('error');
+                } else {
+                    dot.classList.add('active');
+                    let isCorrect = false;
+
+                    if (input.tagName === 'SELECT' || input.type === 'hidden') {
+                        // Match tuyệt đối cho trắc nghiệm & kéo thả
+                        isCorrect = (val === correct);
+                    } else {
+                        // Match linh hoạt cho gõ chữ
+                        const normalizedVal = val.replace(/\s+/g, ' ').replace(/[.,!?]/g, '');
+                        const normalizedCorrect = correct.replace(/\s+/g, ' ').replace(/[.,!?]/g, '');
+                        isCorrect = normalizedVal.includes(normalizedCorrect);
+                    }
+
+                    if(isCorrect) {
+                        score++;
+                        if(input.type !== 'hidden') input.classList.add('input-correct');
+                        if(dropZone) dropZone.classList.add('border-green-500', 'bg-green-50');
+                    } else {
+                        if(input.type !== 'hidden') {
+                            input.classList.add('input-wrong');
+                            input.title = `Gợi ý chứa từ khóa: ${correct}`;
+                        }
+                        if(dropZone) dropZone.classList.add('border-orange-500', 'bg-orange-50', 'line-through', 'text-orange-400');
+                    }
+                }
+            });
+
+            // Tạo link và Hiển thị bảng kết quả giao diện mới
+            const generatedUrl = saveToURL(true);
+            showResultBox(studentName, score, total, emptyCount, generatedUrl, false);
+        }
+
+        // --- HÀM HIỂN THỊ KẾT QUẢ GIAO DIỆN TÍM (MỚI) ---
+        function showResultBox(studentName, score, total, emptyCount, url, isJustSave) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.classList.remove('hidden');
+            
+            if (isJustSave) {
+                alertBox.className = 'mb-6 bg-purple-50 border-l-4 border-purple-500 p-6 rounded-r-lg shadow-sm transition-all block';
+                alertBox.innerHTML = `
+                    <h2 class="text-2xl font-bold text-purple-800 mb-2">Đã lưu bài làm!</h2>
+                    ${studentName ? `<p class="text-gray-800 font-medium mb-3">Học sinh: <span class="text-purple-600 font-bold">${studentName}</span></p>` : ''}
+                    <p class="text-gray-700 mb-4">Bạn có thể sao chép liên kết dưới đây để gửi cho giáo viên hoặc mở lại vào lần sau.</p>
+                    <hr class="border-purple-200 mb-4">
+                    <h3 class="font-semibold text-purple-800 mb-2"><i class="fas fa-link mr-1"></i> Link gửi giáo viên chấm bài:</h3>
+                    <div class="flex flex-col md:flex-row gap-2">
+                        <input type="text" id="shareLinkInput" readonly value="${url}" class="flex-1 border border-purple-300 rounded-md px-3 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-400 font-mono text-sm">
+                        <button onclick="copyShareLink()" class="bg-purple-600 text-white px-6 py-2 rounded-md font-semibold hover:bg-purple-700 transition whitespace-nowrap shadow-sm"><i class="fas fa-copy mr-2"></i>Copy Link</button>
+                    </div>
+                `;
+            } else {
+                let statusMessage = '';
+                let feedback = '';
+                if (score === total) {
+                    feedback = '🎉 Xuất sắc! Bạn đã làm đúng toàn bộ bài tập.';
+                    statusMessage = 'Bạn đã nắm rất vững từ vựng và ngữ pháp của bài này!';
+                } else if (emptyCount > 0) {
+                    feedback = `💪 Cố gắng lên nhé! Bạn còn <strong>${emptyCount} câu chưa làm</strong> (các ô bị bôi viền đỏ).`;
+                    statusMessage = 'Những câu trả lời chưa chính xác đã bị gạch ngang hoặc bôi màu cam, hãy kiểm tra lại nhé.';
+                } else {
+                    feedback = '💪 Cố gắng lên nhé! Bạn nên ôn tập lại phần ngữ pháp một chút nữa.';
+                    statusMessage = 'Những câu trả lời chưa chính xác đã bị gạch ngang hoặc bôi màu cam, hãy kiểm tra lại nhé.';
+                }
+
+                alertBox.className = 'mb-6 bg-purple-50 border-l-4 border-purple-500 p-6 rounded-r-lg shadow-sm transition-all block';
+                alertBox.innerHTML = `
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-3">
+                        <h2 class="text-3xl font-bold text-purple-800">Bạn đạt: ${score} / ${total} điểm!</h2>
+                        <div class="mt-2 md:mt-0 px-4 py-1.5 bg-purple-200 text-purple-800 font-bold rounded-full text-sm">
+                            <i class="fas fa-user-graduate mr-1"></i> Học sinh: ${studentName}
+                        </div>
+                    </div>
+                    <p class="text-gray-800 font-medium mb-1 text-lg">${feedback}</p>
+                    <p class="text-sm text-gray-600 italic mb-5">${statusMessage}</p>
+                    <hr class="border-purple-200 mb-5">
+                    <h3 class="font-semibold text-purple-800 mb-2"><i class="fas fa-link mr-1"></i> Link gửi giáo viên chấm bài:</h3>
+                    <div class="flex flex-col md:flex-row gap-2">
+                        <input type="text" id="shareLinkInput" readonly value="${url}" class="flex-1 border border-purple-300 rounded-md px-3 py-2 bg-white text-gray-700 focus:outline-none focus:ring-2 focus:ring-purple-400 font-mono text-sm">
+                        <button onclick="copyShareLink()" class="bg-purple-600 text-white px-6 py-2 rounded-md font-semibold hover:bg-purple-700 transition whitespace-nowrap shadow-sm"><i class="fas fa-copy mr-2"></i>Copy Link</button>
+                    </div>
+                `;
+            }
+            document.getElementById('mainScroll').scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        window.copyShareLink = function() {
+            const copyText = document.getElementById("shareLinkInput");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999); // Dành cho thiết bị di động
+            try {
+                document.execCommand("copy");
+                const btn = event.currentTarget;
+                const originalHtml = btn.innerHTML;
+                btn.innerHTML = '<i class="fas fa-check mr-2"></i>Đã Copy';
+                btn.classList.replace('bg-purple-600', 'bg-green-600');
+                btn.classList.replace('hover:bg-purple-700', 'hover:bg-green-700');
+                setTimeout(() => {
+                    btn.innerHTML = originalHtml;
+                    btn.classList.replace('bg-green-600', 'bg-purple-600');
+                    btn.classList.replace('hover:bg-green-700', 'hover:bg-purple-700');
+                }, 2000);
+            } catch (err) {
+                alert("Lỗi! Không thể copy tự động.");
+            }
+        };
+
+        // --- URL STATE MANAGEMENT ---
+        function saveToURL(silent = false) {
+            const inputs = document.querySelectorAll('.ans-input');
+            const studentNameInput = document.getElementById('studentName');
+            const studentName = studentNameInput ? studentNameInput.value.trim() : '';
+            const state = { _name: studentName };
+            
+            inputs.forEach(i => {
+                if(i.value.trim() !== "") state[i.id] = i.value.trim();
+            });
+            
+            const encodedString = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+            
+            // Xóa tham số query string cũ để tạo URL sạch
+            const baseUrl = window.location.href.split('?')[0];
+            const newUrl = baseUrl + '?data=' + encodedString;
+            
+            try {
+                window.history.replaceState({path: newUrl}, '', newUrl);
+            } catch (err) {
+                console.warn("Không thể thay đổi URL (thường do chạy trong môi trường sandbox):", err);
+            }
+
+            if(!silent) {
+                showResultBox(studentName, null, null, null, newUrl, true);
+            }
+            
+            return newUrl;
+        }
+
+        function loadStateFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const dataStr = urlParams.get('data');
+            
+            if(dataStr) {
+                try {
+                    const state = JSON.parse(decodeURIComponent(escape(atob(dataStr))));
+                    if (state._name) document.getElementById('studentName').value = state._name;
+
+                    for(const id in state) {
+                        if(id === '_name') continue;
+                        const input = document.getElementById(id);
+                        if(input) {
+                            input.value = state[id];
+                            
+                            // Phục hồi chữ trong ô drop-zone nếu là câu kéo thả
+                            if(input.type === 'hidden' && input.previousElementSibling && input.previousElementSibling.classList.contains('drop-zone')) {
+                                input.previousElementSibling.innerText = state[id];
+                            }
+                            
+                            document.getElementById(`dot_${id}`).classList.add('active');
+                        }
+                    }
+                } catch(e) {
+                    console.error("Lỗi đọc dữ liệu từ URL", e);
+                }
+            }
+        }
+
+        // Start App
+        window.onload = init;
+
+    </script>
+</body>
+</html>
